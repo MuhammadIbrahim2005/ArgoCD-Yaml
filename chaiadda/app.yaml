@@ -1,4 +1,4 @@
-# ChaiAdda: web (Nginx) -> api (Python) -> db (Redis)
+# InviteAdda: web (Nginx) -> api (Python) -> db (Redis)
 apiVersion: v1
 kind: ConfigMap
 metadata: {name: web}
@@ -13,95 +13,140 @@ data:
     <!doctype html>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>ChaiAdda</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
+    <title>InviteAdda</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;600;700&display=swap">
     <style>
-      :root{--teal:#0b3b3c;--gold:#ffb703;--pink:#d9246b;--cream:#fff4dc;--ink:#231407}
+      :root{--pine:#103b33;--mist:#eef2ef;--card:#fff;--ink:#17231f;--brass:#a8771f;--mint:#dcebe4;--line:#d5ded9;--r1:10px;--r2:18px}
       *{box-sizing:border-box}
-      body{margin:0;background:var(--teal) radial-gradient(#ffffff14 2px,transparent 2px) 0 0/22px 22px;color:var(--ink);font:500 17px 'Baloo 2',system-ui,sans-serif}
-      .art{height:18px;background:repeating-linear-gradient(90deg,var(--pink) 0 24px,var(--gold) 24px 48px,#1fa37a 48px 72px,var(--cream) 72px 96px)}
-      header{text-align:center;color:var(--cream);padding:.6rem}
-      h1{margin:0;font-size:clamp(2.8rem,9vw,4.5rem);line-height:1.1;color:var(--gold);text-shadow:4px 4px 0 var(--pink)}
-      header p{margin:0}
-      main{display:grid;grid-template-columns:2fr 1fr;gap:1.2rem;max-width:62rem;margin:auto;padding:1rem}
-      section{background:var(--cream);border:4px solid var(--gold);border-radius:18px;box-shadow:8px 8px 0 var(--pink);padding:1rem;min-width:0}
-      h2{margin:0 0 .5rem}
-      #chat{height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;padding-right:.3rem}
-      .m{align-self:flex-start;max-width:80%;background:#fff;padding:.3rem .8rem;border-radius:4px 16px 16px;overflow-wrap:anywhere}
-      .m.me{align-self:flex-end;background:#c9f0dd;border-radius:16px 4px 16px 16px}
-      .m b{display:block;color:var(--pink);font-size:.85rem}
-      .m.chai{align-self:center;background:var(--gold);border-radius:99px}
-      form{display:flex;gap:.5rem;margin-top:.8rem}
-      input,button{font:inherit;border-radius:10px;border:2px solid var(--teal);padding:.45rem .8rem}
-      input{flex:1;min-width:0;background:#fff}
-      button{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:800;cursor:pointer}
-      :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-      ol{list-style:none;padding:0;margin:0}
-      li{display:flex;align-items:center;gap:.5rem;padding:.45rem 0;border-bottom:2px dashed #d9a441}
-      li span{flex:1;overflow-wrap:anywhere}
-      dialog{border:4px solid var(--gold);border-radius:18px;background:var(--cream);text-align:center}
-      @media(max-width:700px){main{grid-template-columns:1fr}}
+      body{margin:0;background:var(--mist);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif}
+      header{background:var(--pine);color:#fff;padding:24px 16px 56px}
+      .wrap{max-width:1120px;margin:auto}
+      header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+      h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+      h1{font-size:34px}h2{font-size:21px;margin-bottom:16px}
+      main{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:-32px;padding:0 16px 32px}
+      section{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:20px;margin-bottom:20px;min-width:0}
+      button,input,select,.btn{font:inherit;border-radius:var(--r1);border:1px solid var(--line);padding:9px 14px;background:#fff;color:var(--ink)}
+      button,.btn{cursor:pointer;font-weight:700;text-decoration:none}
+      .go{background:var(--pine);border-color:var(--pine);color:#fff}
+      .gold{background:#f3d999;border-color:#f3d999}
+      :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+      .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      .row input{flex:1;min-width:0}
+      #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+      #grid button{padding:10px 0;background:var(--mist)}
+      #grid button[aria-pressed=true],#rooms button[aria-pressed=true]{background:var(--pine);color:#fff}
+      ul{list-style:none;padding:0;margin:12px 0 0}
+      li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+      #friends label{display:inline-flex;gap:6px;background:var(--mint);border-radius:var(--r1);padding:6px 12px;margin:0 6px 6px 0}
+      #chat{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+      .m{align-self:flex-start;max-width:85%;background:var(--mist);border-radius:4px 14px 14px;padding:8px 12px;overflow-wrap:anywhere}
+      .m.me{align-self:flex-end;background:var(--mint);border-radius:14px 4px 14px 14px}
+      .m b{display:block;font-size:12px;color:var(--brass)}
+      progress{width:100%;accent-color:var(--brass)}
+      dialog{border:0;border-radius:var(--r2);padding:28px;max-width:360px}
+      dialog::backdrop{background:#0b241fcc}
+      @media(max-width:800px){main{grid-template-columns:1fr}}
     </style>
-    <div class="art"></div>
-    <header><h1>ChaiAdda</h1><p>Sit, chat, and treat a friend to chai.</p></header>
-    <main>
-      <section>
-        <h2>The table</h2>
-        <div id="chat" aria-live="polite"></div>
-        <form id="send"><input id="text" maxlength="200" placeholder="Say something" aria-label="Message" autocomplete="off"><button>Send</button></form>
-      </section>
-      <section><h2>Chai champions</h2><ol id="board"></ol><p id="note" role="status"></p></section>
+    <header><div class="wrap"><div><h1>InviteAdda</h1>Pick a sector, pick a spot, bring your friends.</div>
+      <button class="gold" id="share">Share my invite link</button></div></header>
+    <main class="wrap">
+      <div>
+        <section>
+          <h2>Where shall we meet?</h2>
+          <div id="grid"></div>
+          <ul id="shops"></ul>
+          <div class="row"><input id="shop" maxlength="50" placeholder="Add a missing spot here" aria-label="Spot name"><button id="addShop">Add spot</button></div>
+          <div class="row"><a class="btn" id="maps" target="_blank" rel="noopener">See every café in this sector on Google Maps</a></div>
+        </section>
+        <section><h2>Friends to invite</h2><div id="friends"></div></section>
+      </div>
+      <div>
+        <section>
+          <h2>Chat</h2>
+          <div class="row" id="rooms"></div>
+          <div id="chat" aria-live="polite"></div>
+          <form class="row" id="send"><input id="text" maxlength="300" placeholder="Write a message" aria-label="Message" autocomplete="off"><button class="go">Send</button></form>
+          <div class="row"><input id="gname" maxlength="30" placeholder="New group name" aria-label="Group name"><button id="addGroup">Create group</button><button id="shareGroup">Share group link</button></div>
+        </section>
+        <section><h2>Scoreboard</h2><div id="mine"></div><progress id="bar" max="10" value="0"></progress><ul id="board"></ul></section>
+      </div>
     </main>
-    <div class="art"></div>
-    <dialog id="join"><form method="dialog"><input id="name" required maxlength="16" pattern=".*\S.*" placeholder="Your name" aria-label="Your name"><button>Join the adda</button></form></dialog>
+    <p id="note" role="status" style="position:fixed;bottom:0;left:16px;background:#fff;border-radius:10px;padding:0 12px"></p>
+    <dialog id="join"><h2>Join the adda</h2><form method="dialog" class="row"><input id="name" required maxlength="20" pattern=".*\S.*" placeholder="Your name" aria-label="Your name"><button class="go">Join</button></form></dialog>
     <script>
       const $ = id => document.getElementById(id);
-      const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text, className: cls || ''});
-      let me = '', seen = '';
-      async function call(path, body) {
+      const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+      const q = new URLSearchParams(location.search);
+      let token = localStorage.getItem('adda'), sector = 'F-7', room = 'all', data, last = '';
+      const picked = new Set();
+      async function call(action, body = {}) {
         try {
-          const res = await fetch('/api/' + path, body && {method: 'POST', body: JSON.stringify(body)});
+          const res = await fetch('/api/' + action, {method: 'POST', body: JSON.stringify({token, sector, room, ...body})});
+          if (res.status === 401) { localStorage.removeItem('adda'); token = null; if (!$('join').open) $('join').showModal(); return; }
           if (!res.ok) throw new Error();
-          draw(await res.json());
+          data = await res.json();
+          if (data.token) { token = data.token; localStorage.setItem('adda', token); }
+          room = data.room;
+          $('note').textContent = data.note || '';
+          draw();
           return true;
-        } catch { $('note').textContent = 'Connection lost. Trying again.'; }
+        } catch { $('note').textContent = 'Could not reach InviteAdda. Trying again.'; }
       }
-      function draw({chat, board, note}) {
-        $('note').textContent = note || '';
-        $('board').replaceChildren(...board.map(([name, cups], i) => {
-          const li = el('li');
-          li.append(['🥇','🥈','🥉'][i] || '☕', el('span', name + ': ' + cups));
-          if (name !== me) {
-            const b = el('button', 'Treat');
-            b.onclick = () => call('treat', {name: me, to: name});
-            li.append(b);
-          }
-          return li;
+      function draw() {
+        const next = JSON.stringify(data);
+        if (next === last) return;
+        last = next;
+        $('shops').replaceChildren(...data.shops.map(s => el('li', {}, s,
+          el('button', {textContent: 'Invite', onclick: async () => {
+            if (!picked.size) return $('note').textContent = 'Tick at least one friend first.';
+            if (await call('invite', {shop: s, friends: [...picked]})) $('note').textContent = 'Invite sent to their private chat.';
+          }}))));
+        $('friends').replaceChildren(...data.friends.map(([id, name]) => el('label', {},
+          el('input', {type: 'checkbox', checked: picked.has(id), onchange: e => e.target.checked ? picked.add(id) : picked.delete(id)}), name)));
+        if (!data.friends.length) $('friends').textContent = 'No friends yet. Share your invite link and they will appear here.';
+        $('rooms').replaceChildren(...data.rooms.map(([id, name]) => {
+          const b = el('button', {textContent: name, onclick: () => { room = id; call('state'); }});
+          b.setAttribute('aria-pressed', id === room);
+          return b;
         }));
-        const next = JSON.stringify(chat);
-        if (next === seen) return;
-        seen = next;
-        $('chat').replaceChildren(...chat.map(m => {
-          const d = el('div', '', 'm' + (m.chai ? ' chai' : m.name === me ? ' me' : ''));
-          if (!m.chai) d.append(el('b', m.name));
-          d.append(m.text);
-          return d;
-        }));
+        $('shareGroup').hidden = !room.startsWith('g:');
+        $('chat').replaceChildren(...data.chat.map(m => el('div', {className: 'm' + (m.id === data.me ? ' me' : '')}, el('b', {textContent: m.name}), m.text)));
         $('chat').scrollTop = $('chat').scrollHeight;
+        $('mine').textContent = data.invites >= 10 ? `You have ${data.invites} invites and you are on the board.` : `${data.invites} of 10 friends joined through your link.`;
+        $('bar').value = data.invites;
+        $('board').replaceChildren(...data.board.map(([name, n], i) => el('li', {}, `${i + 1}. ${name}`, el('b', {textContent: n + ' invites'}))));
       }
-      $('send').onsubmit = async e => {
-        e.preventDefault();
-        const text = $('text').value.trim();
-        if (text && await call('say', {name: me, text})) $('text').value = '';
-      };
+      async function share(group) {
+        const url = location.origin + '/?ref=' + data.me + (group ? '&g=' + group : '');
+        try {
+          if (navigator.share) return await navigator.share({title: 'InviteAdda', url});
+          await navigator.clipboard.writeText(url);
+          $('note').textContent = 'Link copied.';
+        } catch { prompt('Copy your invite link', url); }
+      }
+      for (const row of 'EFGHI') for (const n of [6, 7, 8, 10, 11]) {
+        const s = row + '-' + n;
+        $('grid').append(el('button', {textContent: s, onclick: () => pick(s)}));
+      }
+      for (const s of ['Blue Area', 'E-11', 'G-5', 'G-9', 'G-13', 'F-5', 'I-9', 'DHA', 'Bahria Town']) $('grid').append(el('button', {textContent: s, onclick: () => pick(s)}));
+      function pick(s) {
+        sector = s;
+        for (const b of $('grid').children) b.setAttribute('aria-pressed', b.textContent === s);
+        $('maps').href = 'https://www.google.com/maps/search/' + encodeURIComponent('tea and coffee shops in ' + s + ' Islamabad');
+        if (token) call('state');
+      }
+      $('send').onsubmit = async e => { e.preventDefault(); if (await call('say', {text: $('text').value})) $('text').value = ''; };
+      $('addShop').onclick = async () => { if (await call('shop', {name: $('shop').value})) $('shop').value = ''; };
+      $('addGroup').onclick = async () => { if (await call('group', {name: $('gname').value, friends: [...picked]})) $('gname').value = ''; };
+      $('share').onclick = () => data && share();
+      $('shareGroup').onclick = () => share(room.slice(2));
+      const enter = name => call('join', {name, ref: q.get('ref'), group: q.get('g')});
       $('join').oncancel = e => e.preventDefault();
-      $('join').onclose = () => {
-        me = $('name').value.trim();
-        seen = '';
-        call('join', {name: me});
-        setInterval(() => call('state'), 2000);
-      };
-      $('join').showModal();
+      $('join').onclose = () => enter($('name').value);
+      pick(sector);
+      token ? enter() : $('join').showModal();
+      setInterval(() => token && call('state'), 3000);
     </script>
 ---
 apiVersion: v1
@@ -109,8 +154,20 @@ kind: ConfigMap
 metadata: {name: api}
 data:
   app.py: |
-    import json, socket
+    import json, secrets, socket
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    # Starter list from public café guides. Check branches are still open.
+    SHOPS = {
+      "F-6": ["Chaaye Khana", "Chai Mehfil", "Second Cup", "Coffee Bean & Tea Leaf", "Mocca Coffee, Kohsar Market", "Street 1 Cafe, Kohsar Market"],
+      "F-7": ["Chai O'Clock", "Chikachino", "Nukar Py Tukar", "English Tea House", "Sage Cafe"],
+      "F-10": ["Quetta Tea N Teas", "Secret Sky"],
+      "F-11": ["Burning Brownie", "Chaaye Khana", "Mocca"],
+      "G-8": ["Chaaye Khana"],
+      "I-8": ["Gloria Jean's", "Coffee Planet", "Chaaye Khana"],
+      "I-9": ["The Coffee House"],
+      "Blue Area": ["Loafology Bakery & Cafe", "Crema", "Burning Brownie"],
+    }
 
     def read(f):
         line = f.readline()
@@ -134,46 +191,112 @@ data:
             s.sendall(msg)
             return read(s.makefile("rb"))
 
-    def post(name, text, chai=False):
-        redis("RPUSH", "chat", json.dumps({"name": name, "text": text, "chai": chai}))
-        redis("LTRIM", "chat", -50, -1)
+    def name_of(uid):
+        return redis("HGET", "names", uid)
+
+    def befriend(a, b):
+        if a != b:
+            redis("SADD", "friends:" + a, b)
+            redis("SADD", "friends:" + b, a)
+
+    def dm(a, b):
+        return "dm:" + ":".join(sorted([a, b]))
+
+    def allowed(uid, room):
+        if room == "all":
+            return True
+        if room.startswith("g:"):
+            return redis("SISMEMBER", "members:" + room[2:], uid) == "1"
+        p = room.split(":")
+        return len(p) == 3 and p[0] == "dm" and uid in p[1:]
+
+    def post(uid, room, text):
+        redis("RPUSH", "room:" + room, json.dumps({"id": uid, "name": name_of(uid), "text": text}))
+        redis("LTRIM", "room:" + room, -100, -1)
+
+    def add_to_group(uid, code):
+        for other in redis("SMEMBERS", "members:" + code):
+            befriend(uid, other)
+        redis("SADD", "members:" + code, uid)
+        redis("SADD", "groups:" + uid, code)
+
+    def join(d):
+        uid = redis("HGET", "tokens", str(d.get("token")))
+        new, token = not uid, None
+        if new:
+            name = str(d.get("name") or "").strip()[:20]
+            if not name:
+                return None, None
+            uid, token = secrets.token_hex(6), secrets.token_urlsafe(24)
+            redis("HSET", "names", uid, name)
+            redis("HSET", "tokens", token, uid)
+        ref = str(d.get("ref"))
+        if name_of(ref):
+            befriend(uid, ref)
+            if new:  # only a brand new person counts as an invite
+                redis("ZINCRBY", "invites", 1, ref)
+        code = str(d.get("group"))
+        if redis("HGET", "groups", code):
+            add_to_group(uid, code)
+        return uid, token
 
     class Handler(BaseHTTPRequestHandler):
-        def reply(self, note=""):
-            flat = redis("ZREVRANGE", "cups", 0, 19, "WITHSCORES")
-            data = {"chat": [json.loads(m) for m in redis("LRANGE", "chat", 0, -1)],
-                    "board": list(zip(flat[::2], flat[1::2])), "note": note}
-            body = json.dumps(data).encode()
+        def do_POST(self):
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 5000:
+                return self.send_error(400)
+            d = json.loads(self.rfile.read(size))
+            action, token, note = self.path.rsplit("/", 1)[-1], None, ""
+            if action == "join":
+                uid, token = join(d)
+            else:
+                uid = redis("HGET", "tokens", str(d.get("token")))
+            if not uid:
+                return self.send_error(401)
+
+            sector = str(d.get("sector", "F-7"))[:20]
+            room = str(d.get("room", "all"))
+            if not allowed(uid, room):
+                room = "all"
+            friends = set(redis("SMEMBERS", "friends:" + uid))
+            chosen = [f for f in d.get("friends", [])[:30] if f in friends]
+            text = str(d.get("text", "")).strip()[:300]
+            name = str(d.get("name", "")).strip()[:50]
+
+            if action == "say" and text:
+                post(uid, room, text)
+            elif action == "shop" and name:
+                if name not in SHOPS.get(sector, []):
+                    redis("SADD", "shops:" + sector, name)
+            elif action == "group" and name:
+                code = secrets.token_urlsafe(8)
+                redis("HSET", "groups", code, name[:30])
+                for member in [uid] + chosen:
+                    add_to_group(member, code)
+                room = "g:" + code
+            elif action == "invite":
+                shop = str(d.get("shop", ""))[:50]
+                for f in chosen:
+                    post(uid, dm(uid, f), "Join me for chai at " + shop + ", " + sector + " ☕")
+
+            friends = [[f, name_of(f)] for f in redis("SMEMBERS", "friends:" + uid)]
+            rooms = [["all", "Everyone"]]
+            rooms += [["g:" + c, redis("HGET", "groups", c)] for c in redis("SMEMBERS", "groups:" + uid)]
+            rooms += [[dm(uid, f), n] for f, n in friends]
+            top = redis("ZREVRANGEBYSCORE", "invites", "+inf", 10, "WITHSCORES", "LIMIT", 0, 20)
+            body = json.dumps({
+                "me": uid, "token": token, "note": note, "room": room,
+                "shops": SHOPS.get(sector, []) + redis("SMEMBERS", "shops:" + sector),
+                "friends": friends, "rooms": rooms,
+                "chat": [json.loads(m) for m in redis("LRANGE", "room:" + room, 0, -1)],
+                "invites": int(float(redis("ZSCORE", "invites", uid) or 0)),
+                "board": [[name_of(u), int(float(n))] for u, n in zip(top[::2], top[1::2])],
+            }).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-
-        def do_GET(self):
-            self.reply()
-
-        def do_POST(self):
-            size = min(int(self.headers.get("Content-Length", 0)), 2000)
-            d = json.loads(self.rfile.read(size))
-            name = str(d.get("name", "")).strip()[:16]
-            note = ""
-            if not name:
-                return self.send_error(400)
-            redis("ZINCRBY", "cups", 0, name)
-            if self.path == "/api/say":
-                text = str(d.get("text", "")).strip()[:200]
-                if text:
-                    post(name, text)
-            elif self.path == "/api/treat":
-                to = str(d.get("to", ""))[:16]
-                if to != name and redis("ZSCORE", "cups", to) is not None:
-                    if redis("SET", "wait:" + name + ":" + to, 1, "EX", 60, "NX"):
-                        redis("ZINCRBY", "cups", 1, to)
-                        post(name, name + " treated " + to + " to chai ☕", True)
-                    else:
-                        note = "That friend's chai is still hot. Wait a minute."
-            self.reply(note)
 
     ThreadingHTTPServer(("", 5000), Handler).serve_forever()
 ---
@@ -212,17 +335,30 @@ spec:
       volumes:
       - {name: code, configMap: {name: api}}
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: db}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: db}
 spec:
   replicas: 1
+  strategy: {type: Recreate}
   selector: {matchLabels: {app: db}}
   template:
     metadata: {labels: {app: db}}
     spec:
       containers:
-      - {name: redis, image: "redis:7.4-alpine"}
+      - name: redis
+        image: "redis:7.4-alpine"
+        args: ["--appendonly", "yes"]
+        volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+      - {name: data, persistentVolumeClaim: {claimName: db}}
 ---
 apiVersion: v1
 kind: Service
