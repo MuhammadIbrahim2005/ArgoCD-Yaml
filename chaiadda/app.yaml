@@ -129,7 +129,7 @@ data:
         const s = row + '-' + n;
         $('grid').append(el('button', {textContent: s, onclick: () => pick(s)}));
       }
-      for (const s of ['Blue Area', 'E-11', 'G-5', 'G-9', 'G-13', 'F-5', 'I-9', 'DHA', 'Bahria Town']) $('grid').append(el('button', {textContent: s, onclick: () => pick(s)}));
+      for (const s of ['Blue Area', 'G-5', 'G-9', 'G-13', 'F-5', 'I-9', 'DHA', 'Bahria Town']) $('grid').append(el('button', {textContent: s, onclick: () => pick(s)}));
       function pick(s) {
         sector = s;
         for (const b of $('grid').children) b.setAttribute('aria-pressed', b.textContent === s);
@@ -335,10 +335,23 @@ spec:
       volumes:
       - {name: code, configMap: {name: api}}
 ---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: auto-ebs-gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.eks.amazonaws.com
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  type: gp3
+  encrypted: "true"
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata: {name: db}
 spec:
+  storageClassName: auto-ebs-gp3
   accessModes: [ReadWriteOnce]
   resources: {requests: {storage: 1Gi}}
 ---
@@ -374,3 +387,16 @@ apiVersion: v1
 kind: Service
 metadata: {name: db}
 spec: {selector: {app: db}, ports: [{port: 6379}]}
+---
+# Public entry point. 0.0.0.0/0 lets anyone on the internet reach the site.
+apiVersion: v1
+kind: Service
+metadata:
+  name: public
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+spec:
+  type: LoadBalancer
+  loadBalancerSourceRanges: ["0.0.0.0/0"]
+  selector: {app: web}
+  ports: [{port: 80, targetPort: 80}]
