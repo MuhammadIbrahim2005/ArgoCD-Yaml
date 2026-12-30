@@ -48,7 +48,7 @@ data:
       dialog::backdrop{background:#0b241fcc}
       @media(max-width:800px){main{grid-template-columns:1fr}}
     </style>
-    <header><div class="wrap"><div><h1>InviteAdda</h1>Pick a sector, pick a spot, bring your friends.</div>
+    <header><div class="wrap"><div><h1>InviteAdda_ByIbrahim</h1>Pick a sector, pick a spot, bring your friends.</div>
       <button class="gold" id="share">Share my invite link</button></div></header>
     <main class="wrap">
       <div>
